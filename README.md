@@ -33,10 +33,6 @@ The client who uses the emulated HID device is an android 9 phone.
 
 ## How to Use
 
-### (IMPORTANT) Update the bluetooth controller MAC in `main.py`
-
-Edit `main.py` and change the `CONTROLLER_MAC` variable in the beginning to your own MAC. You can find the MAC of the bluetooth controller in `bluetoothctl`. E.g. the "5C:87:9C:96:BE:5E" shown in the screenshot below is the MAC.
-
 ### Enable bluetooth
 
 1. make sure that bluetoothd has the plugin `input` disabled (i.e. "-P input").
@@ -67,7 +63,7 @@ Edit `main.py` and change the `CONTROLLER_MAC` variable in the beginning to your
 
 5. Run `xhost +` to enable root user also draw something on a non-root user's X session. (see [this stackoverflow](https://stackoverflow.com/questions/31902846/how-to-fix-error-xlib-error-displayconnectionerror-cant-connect-to-display-0))
 
-6. Run `sudo python3 main.py`
+6. Run `sudo python3 main.py <BT controller MAC address>`
 
 In bluetoothctl, it should look like this, where a lot of UUIDs are registered
 

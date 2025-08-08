@@ -1,18 +1,11 @@
 #!/usr/bin/python3
 
 import sys
-import os
-import time
 from BluetoothHID import BluetoothHIDService
 from evdev_xkb_map import evdev_xkb_map, modkeys
 import keymap
 from Xlib import X, display, Xutil
 from dbus.mainloop.glib import DBusGMainLoop
-
-"""
-Change this CONTROLLER_MAC to the mac of your own device
-"""
-CONTROLLER_MAC = "5C:87:9C:96:BE:5E"
 
 usbhid_map = {}
 with open("keycode.txt") as f:
@@ -222,13 +215,22 @@ class Window(object):
                 else:
                     prev_y = e.event_y
 
+
 if __name__ == '__main__':
+    try:
+        bt_controller_mac = sys.argv[1]
+    except IndexError:
+        print("You need to pass the MAC address of your Bluetooth controller in the first argument.")
+        print("You can find the MAC of the bluetooth controller in `bluetoothctl`. In its format it is similar to \"5C:87:9C:96:BE:5E\".")
+        exit(1)
+
     DBusGMainLoop(set_as_default=True)
     service_record = open("sdp_record_kbd.xml").read()
     d = display.Display()
     d.change_keyboard_control(auto_repeat_mode=X.AutoRepeatModeOff)
+
     try:
-        bthid_srv = BluetoothHIDService(service_record, CONTROLLER_MAC)
+        bthid_srv = BluetoothHIDService(service_record, bt_controller_mac)
         Window(d).loop(bthid_srv.send)
         #Window(d).loop(print)
     finally:
