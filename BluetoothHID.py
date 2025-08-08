@@ -1,3 +1,4 @@
+import bluetooth    # requires pybluez package
 import dbus
 import dbus.service
 import os
@@ -65,12 +66,12 @@ class BluetoothHIDService(object):
             "Role": "server"
         }
 
-        sock_control = socket.socket(socket.AF_BLUETOOTH, socket.SOCK_SEQPACKET, socket.BTPROTO_L2CAP)
-        sock_control.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        sock_inter = socket.socket(socket.AF_BLUETOOTH, socket.SOCK_SEQPACKET, socket.BTPROTO_L2CAP)
-        sock_inter.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        sock_control = L2CAPSocket(True)
+        sock_inter = L2CAPSocket(True)
+
         sock_control.bind((self.SELFMAC, self.P_CTRL))
         sock_inter.bind((self.SELFMAC, self.P_INTR))
+
         manager.RegisterProfile(self.PROFILE_PATH, "00001124-0000-1000-8000-00805f9b34fb", opts)
         print("Registered")
         sock_control.listen(1)
@@ -83,3 +84,13 @@ class BluetoothHIDService(object):
 
     def send(self, bytes_buf):
         self.cinter.send(bytes_buf)
+
+
+# https://github.com/karulis/pybluez/blob/master/examples/simple/l2capserver.py
+class L2CAPSocket(bluetooth.BluetoothSocket):
+
+    def __init__(self, reuseaddr: False):
+        super().__init__(bluetooth.L2CAP)
+
+        if reuseaddr:
+            self.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
