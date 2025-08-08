@@ -58,6 +58,9 @@ class BluetoothHIDService(object):
     PORT = 1
 
     def __init__(self, service_record, MAC):
+        if not bluetooth.is_valid_address(MAC):
+            raise ValueError(f"'{MAC}' is not a valid MAC address")
+
         self.SELFMAC = MAC
 
         bus = dbus.SystemBus()
